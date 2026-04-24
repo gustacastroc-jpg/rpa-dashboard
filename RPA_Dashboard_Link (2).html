@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RPA Capital — Dashboard de Posições</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI','Inter',Arial,sans-serif;background:#F0F2F5;color:#1E293B;min-height:100vh}
+:root{--navy:#0D1B2A;--navy2:#1A2E4A;--blue:#1E4D8C;--blue2:#2563A8;--blue3:#3A7BD5;--blue4:#93C5FD;--lgray:#F0F2F5;--mgray:#CBD5E1;--gray:#64748B;--white:#FFFFFF;--green:#059669;--lgreen:#D1FAE5;--red:#DC2626;--lred:#FEE2E2;--amber:#D97706;--lblue:#EAF0FB}
+/* HEADER */
+.hdr{background:var(--navy);height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;position:sticky;top:0;z-index:100;border-bottom:3px solid var(--blue2)}
+.hdr-l{display:flex;align-items:center;gap:14px}
+.logo{width:34px;height:34px;background:var(--white);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:var(--navy);letter-spacing:.3px}
+.hdr-title{color:var(--white);font-size:15px;font-weight:700}
+.hdr-sub{color:var(--blue4);font-size:10px;margin-top:1px}
+.hdr-r{display:flex;align-items:center;gap:16px}
+.badge{background:rgba(37,99,168,.3);color:var(--blue4);font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;border:1px solid rgba(147,197,253,.2);letter-spacing:.4px}
+.date{color:var(--blue4);font-size:11px}
+/* KPI */
+.kpi-wrap{background:var(--navy2);padding:.6rem 2rem;display:flex;gap:0;border-bottom:1px solid #1E3560}
+.kpi{flex:1;padding:.5rem 1rem;border-right:1px solid #2A3E5A;text-align:center}
+.kpi:last-child{border-right:none}
+.kpi-lbl{font-size:9px;color:var(--blue4);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;font-weight:600}
+.kpi-val{font-size:20px;font-weight:700;color:var(--white);line-height:1}
+.kpi-sub{font-size:9px;color:#64748B;margin-top:2px}
+/* CONTAINER */
+.wrap{max-width:1440px;margin:0 auto;padding:1.2rem 1.5rem 3rem}
+/* SECTION */
+.sec{display:flex;align-items:center;gap:10px;margin:1rem 0 .7rem}
+.sec h2{font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+.sec-line{flex:1;height:1px;background:var(--mgray)}
+.sec-total{font-size:10px;font-weight:600;color:var(--blue2);white-space:nowrap}
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem}
+.g31{display:grid;grid-template-columns:1.5fr 1fr;gap:1rem;margin-bottom:1rem}
+/* CARD */
+.card{background:var(--white);border-radius:10px;border:1px solid var(--mgray);overflow:hidden}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;padding:.6rem 1rem;border-bottom:1px solid var(--lgray)}
+.card-hdr h3{font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.5px}
+.card-hdr .tot{font-size:11px;font-weight:600;color:var(--blue2)}
+.card-body{padding:.8rem 1rem}
+/* ALLOC */
+.alloc-wrap{display:flex;gap:1.2rem;align-items:center;padding:.8rem 1rem}
+.alloc-chart-wrap{position:relative;width:150px;height:150px;flex-shrink:0}
+.alloc-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.alloc-cv{font-size:13px;font-weight:700;color:var(--navy)}
+.alloc-cl{font-size:8px;color:var(--gray);margin-top:1px}
+.leg{flex:1;display:flex;flex-direction:column;gap:5px}
+.leg-row{display:flex;align-items:center;gap:7px}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.leg-name{font-size:10px;color:var(--navy);flex:1}
+.leg-val{font-size:10px;font-weight:600;color:var(--navy);min-width:52px;text-align:right}
+.leg-pct{font-size:9px;color:var(--gray);min-width:34px;text-align:right}
+/* BAR ROWS */
+.br{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.br:last-child{margin-bottom:0}
+.br-lbl{font-size:10px;color:var(--navy);min-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br-track{flex:1;height:7px;background:var(--lgray);border-radius:4px;overflow:hidden}
+.br-fill{height:100%;border-radius:4px}
+.br-val{font-size:10px;font-weight:600;color:var(--navy);min-width:62px;text-align:right}
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:11px}
+.tbl thead tr{background:var(--lgray)}
+.tbl thead th{padding:5px 8px;text-align:left;font-size:9px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--mgray)}
+.tbl thead th.r{text-align:right}
+.tbl tbody tr{border-bottom:1px solid var(--lgray)}
+.tbl tbody tr:last-child{border-bottom:none}
+.tbl tbody tr:hover{background:#F8FAFC}
+.tbl td{padding:5px 8px;color:#1E293B}
+.tbl td.r{text-align:right;font-weight:600}
+.tbl td.pos{text-align:right;font-weight:600;color:var(--green)}
+.tbl td.neg{text-align:right;font-weight:600;color:var(--red)}
+/* FUT */
+.fut-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--lgray);font-size:11px}
+.fut-row:last-child{border-bottom:none}
+.fut-name{font-weight:600;color:var(--navy)}
+.fut-detail{color:var(--gray);font-size:9px;margin-top:1px}
+.dir-long{background:var(--lgreen);color:var(--green);font-size:9px;font-weight:700;padding:1px 6px;border-radius:3px;margin-left:5px}
+.dir-short{background:var(--lred);color:var(--red);font-size:9px;font-weight:700;padding:1px 6px;border-radius:3px;margin-left:5px}
+.fut-pl{font-weight:700;color:var(--green);font-size:12px}
+/* RANK */
+.rk{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:9px;font-weight:700}
+.rk1{background:#FEF3C7;color:#92400E}
+.rk2{background:#E5E7EB;color:#374151}
+.rk3{background:#FEE2E2;color:#991B1B}
+.rkn{background:#F1F5F9;color:#64748B}
+/* SUMMARY */
+.sum-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.sum-tbl thead th{padding:7px 12px;background:var(--navy);color:var(--white);font-size:10px;font-weight:700;text-align:left;letter-spacing:.4px}
+.sum-tbl thead th.r{text-align:right}
+.sum-tbl tbody tr:nth-child(even){background:var(--lblue)}
+.sum-tbl tbody tr:nth-child(odd){background:var(--white)}
+.sum-tbl tbody tr:hover{background:#EBF3FB}
+.sum-tbl td{padding:7px 12px;border-bottom:.5px solid var(--lgray)}
+.sum-tbl td.r{text-align:right;font-weight:600}
+.sum-tbl td.pct{text-align:center;color:var(--gray)}
+.sum-tbl .total-row td{background:var(--navy);color:var(--white);font-weight:700;font-size:12px}
+.sum-tbl .total-row td.r{color:var(--white)}
+/* INSTR */
+.instr{background:#FEF9C3;border-left:4px solid #D97706;padding:.7rem 1rem;border-radius:0 6px 6px 0;font-size:8.5px;color:#374151;margin-top:.8rem;line-height:1.5}
+/* FOOTER */
+.footer{text-align:center;padding:1.2rem 0;font-size:9px;color:var(--gray);border-top:1px solid var(--mgray);margin-top:1rem}
+@media(max-width:900px){.g2,.g3,.g31{grid-template-columns:1fr}.kpi-wrap{flex-wrap:wrap}.hdr-r{display:none}}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-l">
+    <div class="logo">RPA</div>
+    <div><div class="hdr-title">RPA Capital — Dashboard de Posições</div>
+    <div class="hdr-sub">Book Consolidado · Mesa de Trading</div></div>
+  </div>
+  <div class="hdr-r">
+    <div class="badge">SÓCIOS</div>
+    <div class="date">16 Abr 2026</div>
+  </div>
+</header>
+
+<div class="kpi-wrap">
+  <div class="kpi"><div class="kpi-lbl">AUM Total</div><div class="kpi-val" id="k-total"></div><div class="kpi-sub">498 contas ativas</div></div>
+  <div class="kpi"><div class="kpi-lbl">Renda Fixa</div><div class="kpi-val" id="k-rf"></div><div class="kpi-sub" id="k-rf-pct"></div></div>
+  <div class="kpi"><div class="kpi-lbl">Renda Variável</div><div class="kpi-val" id="k-rv"></div><div class="kpi-sub" id="k-rv-pct"></div></div>
+  <div class="kpi"><div class="kpi-lbl">Fundos</div><div class="kpi-val" id="k-fundos"></div><div class="kpi-sub" id="k-fundos-pct"></div></div>
+  <div class="kpi"><div class="kpi-lbl">COE + Prev.</div><div class="kpi-val" id="k-coe"></div><div class="kpi-sub" id="k-coe-pct"></div></div>
+  <div class="kpi"><div class="kpi-lbl">Opções (Hedge)</div><div class="kpi-val" id="k-opt" style="color:#FCA5A5"></div><div class="kpi-sub">P&L líquido</div></div>
+</div>
+
+<div class="wrap">
+
+<!-- ALOCAÇÃO + RF -->
+<div class="sec"><h2>Alocação &amp; Renda Fixa</h2><div class="sec-line"></div><div class="sec-total" id="st-rf"></div></div>
+<div class="g31">
+  <div class="card">
+    <div class="card-hdr"><h3>Alocação por Classe de Ativo</h3><span class="tot" id="tot-alloc"></span></div>
+    <div class="alloc-wrap">
+      <div class="alloc-chart-wrap">
+        <canvas id="cAlloc"></canvas>
+        <div class="alloc-center"><div class="alloc-cv" id="ac-val"></div><div class="alloc-cl">AUM Total</div></div>
+      </div>
+      <div class="leg" id="legAlloc"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><h3>RF — Vencimentos por Prazo</h3><span class="tot" id="tot-venc"></span></div>
+    <div class="card-body" style="padding:.5rem .8rem">
+      <div style="position:relative;height:170px"><canvas id="cVenc"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="g2" style="margin-top:0">
+  <div class="card">
+    <div class="card-hdr"><h3>Renda Fixa — Top Produtos</h3><span class="tot" id="tot-rfprod"></span></div>
+    <div class="card-body" id="rfProdBars"></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><h3>RF — Composição por Produto</h3><span class="tot"></span></div>
+    <div class="card-body" style="padding:.5rem"><div style="position:relative;height:175px"><canvas id="cRFpie"></canvas></div></div>
+  </div>
+</div>
+
+<!-- RV -->
+<div class="sec"><h2>Renda Variável</h2><div class="sec-line"></div><div class="sec-total" id="st-rv"></div></div>
+<div class="g2">
+  <div class="card">
+    <div class="card-hdr"><h3>Top 12 Ações por PL</h3><span class="tot" id="tot-acoes"></span></div>
+    <div class="card-body" style="padding:.4rem .6rem"><div id="acoesTable"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><h3>Opções — P&amp;L por Subjacente (hedge)</h3><span class="tot" style="color:#DC2626" id="tot-opt"></span></div>
+    <div class="card-body" style="padding:.5rem"><div style="position:relative;height:250px"><canvas id="cOpt"></canvas></div></div>
+  </div>
+</div>
+
+<!-- DERIVATIVOS + COE + FUNDOS -->
+<div class="sec"><h2>Derivativos, COE &amp; Fundos</h2><div class="sec-line"></div></div>
+<div class="g3">
+  <div class="card">
+    <div class="card-hdr"><h3>Futuros — Posições Abertas</h3><span class="tot" style="color:var(--green)">P&amp;L R$3,7M</span></div>
+    <div class="card-body" id="futRows"></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><h3>COE — Top Produtos</h3><span class="tot" id="tot-coe2"></span></div>
+    <div class="card-body" id="coeBars"></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><h3>Fundos — Top Produtos</h3><span class="tot" id="tot-fundos"></span></div>
+    <div class="card-body" id="fundosBars"></div>
+  </div>
+</div>
+
+<!-- RESUMO -->
+<div class="sec"><h2>Resumo Consolidado</h2><div class="sec-line"></div></div>
+<div class="card">
+  <div class="card-hdr"><h3>Posição Total por Classe — Visão Holística</h3><span class="tot" id="tot-sum"></span></div>
+  <div class="card-body" style="padding:0">
+    <table class="sum-tbl">
+      <thead><tr><th>#</th><th>Classe de Ativo</th><th class="r">PL Líquido (R$)</th><th style="text-align:center">% AUM</th><th>Classificação</th><th class="r">Posição</th></tr></thead>
+      <tbody id="sumBody"></tbody>
+    </table>
+  </div>
+</div>
+<div class="instr">⟳  Para atualizar: substitua o arquivo Excel (aba Base_Dados) e regere este dashboard com os dados novos.</div>
+<div class="footer">RPA Capital — Assessores de Investimentos Ltda &nbsp;·&nbsp; Documento confidencial — uso restrito aos sócios &nbsp;·&nbsp; Posição de referência: 16/04/2026</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const ALLOC  = {"Renda Fixa": 271755671.23, "Renda Vari\u00e1vel": 179149266.57, "Fundos": 68871532.37, "COE": 55572530.21, "Previd\u00eancia": 30768098.73, "Conta Corrente": 7698275.36, "Valor em Tr\u00e2nsito": 6704956.17, "Derivativos": 3725355.82, "Criptoativos": 343379.4};
+const VENC   = {"Vencido": 1947378.66, "At\u00e9 6m": 15485599.2, "6-12m": 23749016.74, "1-2 anos": 57700422.2, "2-3 anos": 21187664.61, "3+ anos": 151685589.82};
+const RF_PROD= {"NTNB": 55212897.52, "CDB": 54301422.8, "LFT": 40137185.43, "LCD": 18982921.18, "LCA": 17484207.68, "Deb\u00eanture": 14687407.28, "CRA": 13539286.27, "LF": 13489758.38};
+const TOP_A  = {"LFTB11": 17299800.44, "VALE3": 16113123.25, "PETR4": 15504846.94, "INBR32": 9043537.62, "PRIO3": 8217050.05, "ITUB4": 7020819.09, "BBDC3": 5364575.3, "GOLD11": 5059125.45, "TTEN3": 4628510.65, "ITSA4": 4550937.8, "EQTL3": 4066470.74, "SBFG3": 3987316.0};
+const RV_TYPE= {"ACAO": 181340517.92, "FII": 10040029.67, "OPCAO": -12418286.33, "TERMO": 187005.31};
+const OP     = {"BOVA": -6553550.64, "CSAN": -2576480.79, "NATU": -684062.55, "BBAS": -598615.94, "PETR": -431382.45, "BRAV": -410241.34, "VAMO": -261659.52, "RENT": -243634.46, "AXIA": -169733.79, "GMAT": -158502.35, "MBRF": -121190.88, "VALE": -114712.31, "INBR": -105718.79, "UGPA": -79146.83, "DIRR": -67459.23, "PRIO": -46538.14, "SUZB": -40370.89, "COGN": -34045.04, "VIVA": -29680.26, "IRBR": -29415.2, "ENEV": -15451.86, "KEPL": -14662.28, "EMBJ": -11504.68, "CURY": -6448.56, "EQTL": -6310.33, "BBDC": -6234.64, "BLAU": -3925.61, "WEGE": -1744.45, "SLCE": 1091.69, "B3SA": 2827.81, "SBSP": 9471.07, "BPAC": 392857.47};
+const COE    = {"Soberano Brasil - Cupom Semestral": 12950987.38, "Petrobras - Cupom Trimestral": 8856307.06, "Soberano - IPCA Cupom Mensal": 6924340.24, "XP 1X1 MACQUARIE QUANT CO": 6024771.1, "Soberano - Cupom Mensal": 3930859.04, "XP Man Fundo Multimercado": 2036666.54};
+const FUNDOS = {"M3 FUTURA FI MULT CRED PRIV IE": 24649203.38, "Mapfre Confianza DI FIRFRef CrPr": 5671045.4, "Porto DI CrPr FIRef": 5359077.62, "BTG CDB Plus FIRF CrPr": 4989759.71, "CLUBE DE INVESTIMENTO YFRANZ": 4363466.9, "RPA Credito FICFIM": 2980657.76};
+const FUTUROS= [{"nome": "Ibovespa Mini (WIN)", "pos": "+160/\u2212151 ctts", "dir": "LONG l\u00edq. +9", "pl": 377546}, {"nome": "Micro S&P 500 (WSP)", "pos": "+13 ctts", "dir": "LONG", "pl": 1116019}, {"nome": "Futuro Ether (ETR)", "pos": "+250 ctts", "dir": "LONG", "pl": 693334}, {"nome": "D\u00f3lar Mini (WDO)", "pos": "+5 ctts", "dir": "LONG", "pl": 258629}, {"nome": "DI Jan/2035", "pos": "+7 ctts", "dir": "LONG", "pl": 226827}];
+const TOTAL  = 624589065.86;
+
+const COLORS=['#1E4D8C','#2563A8','#3A7BD5','#60A5FA','#93C5FD','#475569','#64748B','#CBD5E1','#E2E8F0'];
+
+// ── Formatters ────────────────────────────────────────────────────────────────
+const fmtM=v=>{const a=Math.abs(v),s=v<0?'−':'';return a>=1e9?s+'R$'+(a/1e9).toFixed(2)+'B':a>=1e6?s+'R$'+(a/1e6).toFixed(1)+'M':a>=1e3?s+'R$'+(a/1e3).toFixed(0)+'K':s+'R$'+a.toFixed(0)}
+const fmtFull=v=>{const a=Math.abs(v),s=v<0?'(':'';const e=v<0?')':'';return s+'R$ '+a.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0})+e}
+const pct=(v,t)=>(v/t*100).toFixed(1)+'%'
+
+// ── KPIs ──────────────────────────────────────────────────────────────────────
+const rfVal=ALLOC['Renda Fixa']||0, rvVal=ALLOC['Renda Variável']||0;
+const fundVal=ALLOC['Fundos']||0, coeVal=(ALLOC['COE']||0)+(ALLOC['Previdência']||0);
+const optVal=Object.values(RV_TYPE).reduce((a,b)=>a+b,0)-(RV_TYPE['ACAO']||0)-(RV_TYPE['FII']||0)-(RV_TYPE['TERMO']||0);
+document.getElementById('k-total').textContent=fmtM(TOTAL);
+document.getElementById('k-rf').textContent=fmtM(rfVal);
+document.getElementById('k-rf-pct').textContent=pct(rfVal,TOTAL)+' do AUM';
+document.getElementById('k-rv').textContent=fmtM(rvVal);
+document.getElementById('k-rv-pct').textContent=pct(rvVal,TOTAL)+' do AUM';
+document.getElementById('k-fundos').textContent=fmtM(fundVal);
+document.getElementById('k-fundos-pct').textContent=pct(fundVal,TOTAL)+' do AUM';
+document.getElementById('k-coe').textContent=fmtM(coeVal);
+document.getElementById('k-coe-pct').textContent=pct(coeVal,TOTAL)+' do AUM';
+document.getElementById('k-opt').textContent=fmtM(RV_TYPE['OPCAO']||0);
+document.getElementById('tot-alloc').textContent=fmtM(TOTAL);
+document.getElementById('ac-val').textContent=fmtM(TOTAL);
+document.getElementById('st-rf').textContent='R$ '+((rfVal)/1e6).toFixed(1)+'M — '+pct(rfVal,TOTAL);
+document.getElementById('st-rv').textContent='R$ '+((rvVal)/1e6).toFixed(1)+'M — '+pct(rvVal,TOTAL);
+document.getElementById('tot-rfprod').textContent=fmtM(rfVal);
+document.getElementById('tot-acoes').textContent='R$ '+(Object.values(TOP_A).reduce((a,b)=>a+b,0)/1e6).toFixed(1)+'M';
+document.getElementById('tot-opt').textContent=fmtM(RV_TYPE['OPCAO']||0);
+document.getElementById('tot-coe2').textContent=fmtM(ALLOC['COE']||0);
+document.getElementById('tot-venc').textContent=fmtM(rfVal);
+document.getElementById('tot-fundos').textContent=fmtM(fundVal);
+document.getElementById('tot-sum').textContent=fmtM(TOTAL);
+
+// ── DONUT ALLOC ───────────────────────────────────────────────────────────────
+const allocKeys=Object.keys(ALLOC).filter(k=>ALLOC[k]>0);
+const allocVals=allocKeys.map(k=>ALLOC[k]);
+new Chart(document.getElementById('cAlloc'),{type:'doughnut',data:{labels:allocKeys,datasets:[{data:allocVals,backgroundColor:COLORS,borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:true,cutout:'64%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${fmtM(c.parsed)} — ${pct(c.parsed,TOTAL)}` }}}}} );
+const leg=document.getElementById('legAlloc');
+allocKeys.forEach((k,i)=>{leg.innerHTML+=`<div class="leg-row"><div class="leg-dot" style="background:${COLORS[i]}"></div><div class="leg-name">${k}</div><div class="leg-val">${fmtM(ALLOC[k])}</div><div class="leg-pct">${pct(ALLOC[k],TOTAL)}</div></div>`;});
+
+// ── VENC BAR ──────────────────────────────────────────────────────────────────
+const vencColors=['#DC2626','#F59E0B','#3A7BD5','#2563A8','#1E4D8C','#0D1B2A'];
+new Chart(document.getElementById('cVenc'),{type:'bar',data:{labels:Object.keys(VENC),datasets:[{data:Object.values(VENC).map(v=>v/1e6),backgroundColor:vencColors,borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` R$${c.parsed.y.toFixed(1)}M`}}},scales:{x:{grid:{display:false},ticks:{font:{size:9},color:'#64748B'}},y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:9},color:'#64748B',callback:v=>`R$${v}M`}}}}} );
+
+// ── RF PROD BARS ──────────────────────────────────────────────────────────────
+const maxRF=Math.max(...Object.values(RF_PROD));
+const rfEl=document.getElementById('rfProdBars');
+Object.entries(RF_PROD).forEach(([k,v],i)=>{rfEl.innerHTML+=`<div class="br"><div class="br-lbl">${k}</div><div class="br-track"><div class="br-fill" style="width:${v/maxRF*100}%;background:${COLORS[i]}"></div></div><div class="br-val">${fmtM(v)}</div></div>`;});
+
+// ── RF PIE ────────────────────────────────────────────────────────────────────
+new Chart(document.getElementById('cRFpie'),{type:'doughnut',data:{labels:Object.keys(RF_PROD),datasets:[{data:Object.values(RF_PROD),backgroundColor:COLORS,borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{display:true,position:'right',labels:{font:{size:9},boxWidth:8,padding:6}},tooltip:{callbacks:{label:c=>` ${fmtM(c.parsed)}`}}}}} );
+
+// ── AÇÕES TABLE ───────────────────────────────────────────────────────────────
+const rkClass=i=>i===0?'rk1':i===1?'rk2':i===2?'rk3':'rkn';
+let th=`<table class="tbl"><thead><tr><th>#</th><th>Ativo</th><th class="r">PL (R$)</th><th class="r">% RV</th></tr></thead><tbody>`;
+Object.entries(TOP_A).forEach(([k,v],i)=>{th+=`<tr><td><span class="rk ${rkClass(i)}">${i+1}</span></td><td><b>${k}</b></td><td class="pos">${fmtM(v)}</td><td class="r" style="color:#64748B">${pct(v,rvVal)}</td></tr>`;});
+th+='</tbody></table>';
+document.getElementById('acoesTable').innerHTML=th;
+
+// ── OPT CHART ─────────────────────────────────────────────────────────────────
+const opKeys=Object.keys(OP).filter(k=>OP[k]<0).slice(0,10);
+const opVals=opKeys.map(k=>OP[k]/1e3);
+new Chart(document.getElementById('cOpt'),{type:'bar',data:{labels:opKeys,datasets:[{data:opVals,backgroundColor:'#DC2626',borderRadius:3,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` R$${c.parsed.x.toFixed(0)}K`}}},scales:{x:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:9},color:'#64748B',callback:v=>`${v}K`}},y:{grid:{display:false},ticks:{font:{size:10},color:'#1E293B'}}}}} );
+
+// ── FUTUROS ───────────────────────────────────────────────────────────────────
+const futEl=document.getElementById('futRows');
+FUTUROS.forEach(f=>{futEl.innerHTML+=`<div class="fut-row"><div><div class="fut-name">${f.nome}<span class="dir-long">${f.dir}</span></div><div class="fut-detail">${f.pos}</div></div><div class="fut-pl">+${fmtM(f.pl)}</div></div>`;});
+
+// ── COE BARS ──────────────────────────────────────────────────────────────────
+const maxCOE=Math.max(...Object.values(COE));
+const coeEl=document.getElementById('coeBars');
+Object.entries(COE).forEach(([k,v],i)=>{const lbl=k.length>28?k.slice(0,26)+'...':k;coeEl.innerHTML+=`<div class="br"><div class="br-lbl" title="${k}">${lbl}</div><div class="br-track"><div class="br-fill" style="width:${v/maxCOE*100}%;background:${COLORS[i]}"></div></div><div class="br-val">${fmtM(v)}</div></div>`;});
+
+// ── FUNDOS BARS ───────────────────────────────────────────────────────────────
+const maxF=Math.max(...Object.values(FUNDOS));
+const fEl=document.getElementById('fundosBars');
+Object.entries(FUNDOS).forEach(([k,v],i)=>{const lbl=k.length>28?k.slice(0,26)+'...':k;fEl.innerHTML+=`<div class="br"><div class="br-lbl" title="${k}">${lbl}</div><div class="br-track"><div class="br-fill" style="width:${v/maxF*100}%;background:${COLORS[i]}"></div></div><div class="br-val">${fmtM(v)}</div></div>`;});
+
+// ── SUMMARY TABLE ─────────────────────────────────────────────────────────────
+const summary=[
+  ['Renda Fixa','Crédito / Taxa'],['Renda Variável','Equity / Beta'],
+  ['Fundos','Multimercado'],['COE','Estruturado'],['Previdência','Longo Prazo'],
+  ['Conta Corrente','Liquidez'],['Derivativos','Hedge / Alpha'],
+  ['Criptoativos','Alternativo'],['Valor em Trânsito','Liquidez']
+];
+const sb=document.getElementById('sumBody');
+let sumTotal=0;
+summary.forEach(([k,tipo],i)=>{
+  const v=ALLOC[k]||0; sumTotal+=v;
+  const bar=`<div style="width:${pct(v,TOTAL)};height:4px;background:#2563A8;border-radius:2px;min-width:2px;max-width:120px"></div>`;
+  sb.innerHTML+=`<tr><td>${i+1}</td><td><b>${k}</b></td><td class="r">${fmtFull(v)}</td><td class="pct">${pct(v,TOTAL)}</td><td style="color:#64748B">${tipo}</td><td class="r">${bar}</td></tr>`;
+});
+sb.innerHTML+=`<tr class="total-row"><td></td><td>TOTAL AUM</td><td class="r">${fmtFull(sumTotal)}</td><td style="text-align:center;color:#93C5FD">100,0%</td><td></td><td></td></tr>`;
+</script>
+</body></html>
